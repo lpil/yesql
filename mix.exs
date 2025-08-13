@@ -4,6 +4,7 @@ defmodule Yesql.Mixfile do
   def project do
     [
       app: :yesql,
+      compilers: [:leex] ++ Mix.compilers(),
       version: "1.0.1",
       elixir: "~> 1.5",
       start_permanent: Mix.env() == :prod,
@@ -55,10 +56,10 @@ defmodule Yesql.Mixfile do
   defp deps do
     [
       # Postgresql driver
-      {:postgrex, "~> 0.15", optional: true},
+      {:postgrex, "~> 0.21", optional: true},
       # Database abstraction
-      {:ecto_sql, "~> 3.4", optional: true},
-      {:ecto, "~> 3.4", optional: true},
+      {:ecto_sql, "~> 3.13", optional: true},
+      {:ecto, "~> 3.13", optional: true},
 
       # Automatic testing tool
       {:mix_test_watch, ">= 0.0.0", only: :dev},

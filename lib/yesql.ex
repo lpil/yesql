@@ -41,11 +41,34 @@ defmodule Yesql do
       driver = opts[:driver] || @yesql_private__driver || raise(NoDriver, name)
       conn = opts[:conn] || @yesql_private__conn
 
+      # Track the SQL file as an external resource so the module recompiles when it changes
+      @external_resource file_path
+
       {:ok, sql, param_spec} =
-        file_path |> File.read!() |> String.replace("\r\n", "\n") |> Yesql.parse()
+        file_path
+        |> File.read!()
+        |> String.replace("\r\n", "\n")
+        |> String.split("\n")
+        |> Enum.filter(&(not String.starts_with?(&1, "--")))
+        |> Enum.join("\n")
+        |> Yesql.parse()
 
       unless driver in drivers, do: raise(UnknownDriver, driver)
 
+      keys = Enum.map_join(param_spec, "\n", &"  * `#{&1}`")
+
+      doc = """
+      Executes the SQL query defined in `#{file_path}`.
+
+      ## Parameters
+
+      - `args`: a keyword list with the following keys:
+      #{keys}
+
+      Returns `{:ok, result}` on success or `{:error, reason}` on failure.
+      """
+
+      @doc doc
       def unquote(name)(conn, args) do
         Yesql.exec(conn, unquote(driver), unquote(sql), unquote(param_spec), args)
       end
